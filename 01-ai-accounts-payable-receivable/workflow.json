@@ -1,0 +1,594 @@
+{
+  "name": "AI-Assisted AP & AR Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "subject:(Invoice OR Bill OR Receipt)"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -768,
+        0
+      ],
+      "id": "304bf8b9-c1ab-468c-ab74-40d7ca750b6b",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CozyaDJnWZYdC83A",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.1 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Extract the vendor bill details from this email. Return ONLY valid JSON without any markdown or backticks:\n{\n  \"Bill_ID\": \"Invoice or receipt number (or generate a short ID like BILL-001 if missing)\",\n  \"Vendor_Name\": \"Company or sender name\",\n  \"Category\": \"Software, Utilities, Office, or Other\",\n  \"Amount\": \"Numeric amount only (no currency symbol)\",\n  \"Currency\": \"USD, BDT, EUR, etc.\",\n  \"Due_Date\": \"YYYY-MM-DD format (if not found, add 7 days to today)\"\n}\n\nEmail Subject: {{ $json.Subject }}\nEmail Body: {{ $json.snippet }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -624,
+        0
+      ],
+      "id": "f22e2822-0e65-487d-b0c1-75c053c7b176",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5XTeYzNMpCJY8w9F",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.first().json.content.parts[0].text;\nconst cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\nconst parsed = JSON.parse(cleanJson);\n\nreturn [{\n  json: {\n    Bill_ID: parsed.Bill_ID,\n    Vendor_Name: parsed.Vendor_Name,\n    Category: parsed.Category,\n    Amount: parsed.Amount,\n    Currency: parsed.Currency,\n    Due_Date: parsed.Due_Date,\n    Status: \"Pending\",\n    Alert_Sent: \"No\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "c3e8a498-1fa5-4d9d-8c3d-a171be28919f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM",
+          "mode": "list",
+          "cachedResultName": "AI_AP_AR_System_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Payables",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Bill_ID",
+              "displayName": "Bill_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Vendor_Name",
+              "displayName": "Vendor_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Due_Date",
+              "displayName": "Due_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alert_Sent",
+              "displayName": "Alert_Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "e6df6483-eb15-4cbd-b754-859d07194a94",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "252AkSOxIGUFBe41",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -672,
+        256
+      ],
+      "id": "ac2c18f9-b580-485b-b1e3-09f230d51114",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM",
+          "mode": "list",
+          "cachedResultName": "AI_AP_AR_System_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 431102118,
+          "mode": "list",
+          "cachedResultName": "Receivables",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM/edit#gid=431102118"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Unpaid"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -480,
+        256
+      ],
+      "id": "86b9dbea-ae53-4e31-a67d-715dff663d8f",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "252AkSOxIGUFBe41",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst today = new Date();\nconst toRemind = [];\n\nfor (const item of items) {\n  if (!item.json.Due_Date) continue;\n  const dueDate = new Date(item.json.Due_Date);\n  const reminderCount = Number(item.json.Reminder_Count || 0);\n  \n  if (today > dueDate && reminderCount < 3) {\n    const overdueDays = Math.floor((today - dueDate) / (1000 * 60 * 60 * 24));\n    toRemind.push({\n      json: {\n        ...item.json,\n        Overdue_Days: overdueDays,\n        Next_Reminder_Count: reminderCount + 1\n      }\n    });\n  }\n}\nreturn toRemind;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        256
+      ],
+      "id": "b424dc0d-281b-4863-ac18-c1ef94a097d5",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a concise, professional payment reminder email for an overdue invoice. Return ONLY valid JSON without markdown:\n{\n  \"subject\": \"Email subject line\",\n  \"body\": \"Email body text signed by OneMarketers Billing Team\"\n}\n\nClient Name: {{ $json.Client_Name }}\nInvoice ID: {{ $json.Invoice_ID }}\nAmount Due: ${{ $json.Amount }}\nDays Overdue: {{ $json.Overdue_Days }} days\nReminder Number: {{ $json.Next_Reminder_Count }} (1 = friendly check-in, 2 = polite firm reminder, 3 = urgent final notice)"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        256
+      ],
+      "id": "b64f376c-c191-4e5b-9dd9-2a134fd49468",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5XTeYzNMpCJY8w9F",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst sourceItems = $('Code in JavaScript1').all();\nconst results = [];\n\nfor (let i = 0; i < items.length; i++) {\n  const rawText = items[i].json.content.parts[0].text;\n  const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\n  const parsed = JSON.parse(cleanJson);\n  const orig = sourceItems[i].json;\n\n  results.push({\n    json: {\n      ...orig,\n      email_subject: parsed.subject,\n      email_body: parsed.body\n    }\n  });\n}\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        256
+      ],
+      "id": "1acc2c79-0718-422e-b33d-a7bf209171b5",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Client_Email }}",
+        "subject": "={{ $json.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.email_body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        256
+      ],
+      "id": "f1e93247-9adb-4053-bf3a-574af11d46e2",
+      "name": "Send a message",
+      "webhookId": "4c3eacc3-0a3a-4a54-addf-d30a98b34f87",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CozyaDJnWZYdC83A",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM",
+          "mode": "list",
+          "cachedResultName": "AI_AP_AR_System_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 431102118,
+          "mode": "list",
+          "cachedResultName": "Receivables",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13FBVxa_DNDV6O2WsRPC4jRrjCMxRurGltXdlbV3SzvM/edit#gid=431102118"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice_ID": "={{ $('Code in JavaScript2').item.json.Invoice_ID }}",
+            "Reminder_Count": "={{ $('Code in JavaScript2').item.json.Next_Reminder_Count }}",
+            "Last_Reminded": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [
+            "Invoice_ID"
+          ],
+          "schema": [
+            {
+              "id": "Invoice_ID",
+              "displayName": "Invoice_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Client_Name",
+              "displayName": "Client_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client_Email",
+              "displayName": "Client_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Due_Date",
+              "displayName": "Due_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reminder_Count",
+              "displayName": "Reminder_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last_Reminded",
+              "displayName": "Last_Reminded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        256
+      ],
+      "id": "a1825566-7b92-4994-9cb8-5827fcc8e0e3",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "252AkSOxIGUFBe41",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "98cf2625-7b60-46d9-b718-54e4bf7a17b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "630ebb02b28229d59a92aeac28002c2afcdab11f6e49e498982761147c999d80"
+  },
+  "nodeGroups": [],
+  "id": "8FoMdutsagoPafK6",
+  "tags": []
+}
