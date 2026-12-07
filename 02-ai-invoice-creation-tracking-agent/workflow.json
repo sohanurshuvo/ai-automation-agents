@@ -1,0 +1,485 @@
+{
+  "name": "AI Invoice Creation & Tracking Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1PKRxGcLOFtsZWA145dTNKIjDg15p7zWIYIr8EdLmy3U",
+          "mode": "list",
+          "cachedResultName": "AI_Invoice_Agent_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PKRxGcLOFtsZWA145dTNKIjDg15p7zWIYIr8EdLmy3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PKRxGcLOFtsZWA145dTNKIjDg15p7zWIYIr8EdLmy3U/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        0
+      ],
+      "id": "b4d343e1-c46e-4dd7-a2f6-73576b4016a6",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "GiUQtxfZKkZsRbcT",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional billing assistant for OneMarketers. Based on the following invoice details, generate a short, polite custom note for the PDF invoice and a professional email body to send to the client.\n\nClient Name: {{ $json.Client_Name }}\nInvoice ID: {{ $json.Invoice_ID }}\nService Details: {{ $json.Service_Details }}\nAmount: ${{ $json.Amount }}\nDue Date: {{ $json.Due_Date }}\n\nReturn ONLY a valid JSON object with no markdown formatting:\n{\n  \"custom_note\": \"1-2 sentence polite thank-you and payment instruction note\",\n  \"email_body\": \"Full professional email body addressing the client, summarizing the invoice, and mentioning the attached PDF.\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -608,
+        0
+      ],
+      "id": "62064089-9659-4993-872b-1da85b195f40",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5XTeYzNMpCJY8w9F",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.first().json.content.parts[0].text;\nconst cleaned = rawText.replace(/```json|```/g, '').trim();\nconst parsed = JSON.parse(cleaned);\nconst sheetData = $('Google Sheets Trigger').first().json;\n\nreturn [{\n  json: {\n    ...sheetData,\n    custom_note: parsed.custom_note,\n    email_body: parsed.email_body\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "244c5d4f-62dc-450e-b3c9-8dc00a27539d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "19lGDLX0PwfittEW0upXM-hDn3Koconqj8IYKRCbPIBc",
+          "mode": "id"
+        },
+        "name": "=Invoice_{{ $json.Invoice_ID }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "a903121f-ee3c-4c03-aa17-0cdde8ad9ba0",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "u6vy38Kxb3XvwiMB",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{Invoice_ID}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Invoice_ID }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Issue_Date}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Issue_Date }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Due_Date}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Due_Date }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Client_Name}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Client_Name }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Client_Email}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Client_Email }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Service_Details}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Service_Details }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Amount}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.Amount.toString() }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Custom_Note}}",
+              "replaceText": "={{ $('Code in JavaScript').item.json.custom_note }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        112,
+        0
+      ],
+      "id": "0ba3c18c-c766-45d5-a65a-018c79ef6f28",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "NQDvXSn58Czj9R4Z",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.documentId }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "=Invoice_{{ $('Code in JavaScript').item.json.Invoice_ID }}.pdf"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        336,
+        0
+      ],
+      "id": "567aabfe-8dbd-4f2c-9aef-06aa7a6628a7",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "u6vy38Kxb3XvwiMB",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code in JavaScript').item.json.Client_Email }}",
+        "subject": "=Invoice {{ $('Code in JavaScript').item.json.Invoice_ID }} from OneMarketers",
+        "emailType": "text",
+        "message": "={{ $('Code in JavaScript').item.json.email_body }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "f0940fd0-8b4d-44b0-b3c0-7c3e8720704d",
+      "name": "Send a message",
+      "webhookId": "4a82a8fd-8249-487a-a523-f489de468851",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CozyaDJnWZYdC83A",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1PKRxGcLOFtsZWA145dTNKIjDg15p7zWIYIr8EdLmy3U",
+          "mode": "list",
+          "cachedResultName": "AI_Invoice_Agent_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PKRxGcLOFtsZWA145dTNKIjDg15p7zWIYIr8EdLmy3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PKRxGcLOFtsZWA145dTNKIjDg15p7zWIYIr8EdLmy3U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice_ID": "={{ $('Code in JavaScript').item.json.Invoice_ID }}",
+            "Status": "Sent"
+          },
+          "matchingColumns": [
+            "Invoice_ID"
+          ],
+          "schema": [
+            {
+              "id": "Invoice_ID",
+              "displayName": "Invoice_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Client_Name",
+              "displayName": "Client_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Client_Email",
+              "displayName": "Client_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Service_Details",
+              "displayName": "Service_Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue_Date",
+              "displayName": "Issue_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Due_Date",
+              "displayName": "Due_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reminder_Count",
+              "displayName": "Reminder_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        0
+      ],
+      "id": "d858588e-0630-48ca-9d00-a396c3b08429",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "252AkSOxIGUFBe41",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5cbcc3e0-c228-4e1a-b9b7-3a4a31565a5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "630ebb02b28229d59a92aeac28002c2afcdab11f6e49e498982761147c999d80"
+  },
+  "nodeGroups": [],
+  "id": "PIQlWgTGR98RXiDr",
+  "tags": []
+}
