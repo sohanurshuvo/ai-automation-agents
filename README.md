@@ -1,18 +1,64 @@
-# AI Business & Financial Automation Agents
+\# AI Invoice Creation \& Tracking Agent
 
-A collection of production-ready AI automation workflows built by **Sohanur Rahman (Shuvo)** using **self-hosted n8n**, **Google Gemini**, **Google Workspace (Sheets, Docs, Drive, Gmail)**, and **Python**—engineered for zero recurring SaaS overhead.
 
-## Portfolio Directory
 
-| # | Agent / Workflow | Core Stack | Description |
-|---|---|---|---|
-| 01 | [AI-Assisted Accounts Payable & Receivable (AP/AR) Agent](./01-ai-accounts-payable-receivable) | n8n, Gemini API, Gmail, Google Sheets | Extracts vendor bills from incoming emails and automates overdue client payment reminders. |
-| 02 | Automated Payroll & Payslip Generator *(Coming Soon)* | n8n, Google Sheets, Google Docs, Gmail | Computes employee salaries, advances, bonuses, and deductions to generate and email PDF payslips. |
-| 03 | Monthly Bookkeeping & Invoice Tracker *(Coming Soon)* | n8n, Gemini API, Google Sheets, Gmail | Automates monthly ledger tracking, client invoicing, and payment status updates. |
-| 04 | E-Commerce Product Enrichment & Upload Agent *(Coming Soon)* | n8n, Gemini API, Google Sheets | Enriches product catalog data and automates bulk uploads to e-commerce storefronts. |
+An automated client invoicing and status-tracking workflow built with \*\*self-hosted n8n\*\*, \*\*Google Gemini\*\*, \*\*Google Sheets\*\*, \*\*Google Docs\*\*, \*\*Google Drive\*\*, and \*\*Gmail\*\*. Whenever a new billing entry is logged, the agent dynamically generates a custom PDF invoice, emails it to the client, and updates the tracking sheet in real time.
 
----
 
-### Connect & Portfolio
-- **LinkedIn:** [Sohanur Rahman](https://www.linkedin.com/in/sohanur-rahman-ai-business-support-va/)
-- **Portfolio:** [OneMarketers Profile](https://onemarketers.com/freelancers/57)
+
+!\[Workflow Diagram](./workflow-diagram.png)
+
+
+
+\## Key Features
+
+
+
+1\. \*\*Automated Trigger \& AI Formatting:\*\*
+
+&#x20;  - Watches for new rows added to the client billing spreadsheet (`Google Sheets Trigger`).
+
+&#x20;  - Uses \*\*Google Gemini\*\* and custom \*\*JavaScript\*\* parsing to structure line items, tax/totals, and personalized email copy.
+
+
+
+2\. \*\*Dynamic PDF Invoice Generation:\*\*
+
+&#x20;  - Duplicates a master invoice template in \*\*Google Drive\*\*.
+
+&#x20;  - Populates client details, invoice numbers, and itemized totals into the \*\*Google Docs\*\* copy and exports it as a clean PDF.
+
+
+
+3\. \*\*Automated Dispatch \& Tracking:\*\*
+
+&#x20;  - Sends the generated PDF invoice directly to the client via \*\*Gmail\*\*.
+
+&#x20;  - Updates the original row in \*\*Google Sheets\*\* to mark the invoice as sent and track payment status.
+
+
+
+\## Tech Stack
+
+\- \*\*Workflow Orchestration:\*\* n8n (Self-Hosted)
+
+\- \*\*AI / LLM:\*\* Google Gemini API
+
+\- \*\*Document \& Storage:\*\* Google Docs \& Google Drive
+
+\- \*\*Database \& Tracking:\*\* Google Sheets
+
+\- \*\*Email:\*\* Gmail
+
+
+
+\## Setup Instructions
+
+1\. Import `workflow.json` into your n8n instance.
+
+2\. Prepare a Google Sheet for client billing entries and a Google Docs invoice template with placeholder tags.
+
+3\. Connect your \*\*Google Sheets\*\*, \*\*Google Gemini\*\*, \*\*Google Drive\*\*, \*\*Google Docs\*\*, and \*\*Gmail\*\* credentials in n8n.
+
+4\. Map your Spreadsheet ID and Template File ID in the respective nodes, then activate the workflow.
+
